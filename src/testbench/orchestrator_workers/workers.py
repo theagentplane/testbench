@@ -23,6 +23,9 @@ def _call(
     extra: list[tuple[str, str]] | None = None,
     kind: str = "model",
 ) -> str:
+    # Shared helper: every agent makes its one model call here. This single
+    # `client.complete(...)` line is the one decision point an external observer can
+    # wrap to record or meter the call, without the agent knowing about it.
     messages = [Message("system", f"ROLE: {role}"), Message("user", user)]
     for label, value in extra or []:
         messages.append(Message("user", f"{label}\n{value}"))
@@ -42,6 +45,9 @@ def _call(
 def supervisor_node(
     state: ResearchState, client: LLMClient, sink: EventSink, cfg: RunConfig
 ) -> StateUpdate:
+    """Supervisor: the router. On its first visit it asks the model for a plan, then on
+    every visit it picks the next unfinished worker (researcher -> analyst -> writer)
+    and finally FINISH. It makes its one model call only once (to plan)."""
     plan = state.get("plan") or ""
     if not plan:
         plan = _call(
@@ -65,6 +71,7 @@ def supervisor_node(
 def researcher_node(
     state: ResearchState, client: LLMClient, sink: EventSink, cfg: RunConfig
 ) -> StateUpdate:
+    """Researcher: gathers raw facts about the task from the model. Writes `research`."""
     text = _call(client, sink, role="researcher", model=cfg.model_worker, user=state["task"])
     return {"research": text}
 
@@ -72,6 +79,8 @@ def researcher_node(
 def analyst_node(
     state: ResearchState, client: LLMClient, sink: EventSink, cfg: RunConfig
 ) -> StateUpdate:
+    """Analyst: turns the researcher's raw facts (passed in as SOURCE) into a few key
+    points. Writes `analysis`."""
     text = _call(
         client,
         sink,
@@ -86,6 +95,8 @@ def analyst_node(
 def writer_node(
     state: ResearchState, client: LLMClient, sink: EventSink, cfg: RunConfig
 ) -> StateUpdate:
+    """Writer: composes the final brief from the analyst's key points (passed in as
+    ANALYSIS). Writes `brief`, the MAS output."""
     text = _call(
         client,
         sink,
