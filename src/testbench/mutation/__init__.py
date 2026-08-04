@@ -7,6 +7,20 @@ that. A tool's benchmark harness consumes the mutants from outside (see
 integrations/chronicle/).
 """
 
+from testbench.mutation.benign import benign_variants
+from testbench.mutation.equivalents import drop_equivalents, is_equivalent, loop_outcome
 from testbench.mutation.operators import Mutant, mutate_source
+from testbench.mutation.registry import LabeledMutant, MASTMode, enumerate_labeled, source_of
 
-__all__ = ["Mutant", "mutate_source"]
+__all__ = [
+    "LabeledMutant",
+    "MASTMode",
+    "Mutant",
+    "benign_variants",
+    "drop_equivalents",
+    "enumerate_labeled",
+    "is_equivalent",
+    "loop_outcome",
+    "mutate_source",
+    "source_of",
+]

@@ -48,3 +48,46 @@ def test_key_faults_are_present_in_the_loop():
 def test_restricting_operators():
     only_ror = mutate_source(LOOP, operators="ROR")
     assert only_ror and all(m.operator == "ROR" for m in only_ror)
+
+
+# --- registry: MAST-labelled mutants ----------------------------------------------- #
+def test_registry_labels_mutants_with_mast_modes():
+    from testbench.mutation import MASTMode, enumerate_labeled
+
+    labeled = enumerate_labeled(mast_only=True)
+    assert labeled  # some faults map to a named MAST category
+    modes = {lm.mast for lm in labeled}
+    assert MASTMode.OTHER not in modes  # mast_only filters OTHER out
+    assert MASTMode.TERMINATION in modes  # the loop's break / threshold faults
+
+
+# --- equivalents: run a mutant and compare behaviour ------------------------------- #
+def test_baseline_loop_converges():
+    from testbench.mutation import loop_outcome, source_of
+
+    score, iterations, _ = loop_outcome(source_of("evaluator_optimizer.loop"))
+    assert score >= 0.8 and iterations == 3  # converges before the raised cap of 5
+
+
+def test_termination_fault_is_not_equivalent():
+    from testbench.mutation import enumerate_labeled, is_equivalent
+    from testbench.mutation.registry import MASTMode
+
+    termination = [
+        lm
+        for lm in enumerate_labeled()
+        if lm.mast is MASTMode.TERMINATION and lm.mutant.operator == "SDL"
+    ]
+    assert termination  # deleting the break is a real, observable fault
+    assert not is_equivalent(termination[0])
+
+
+def test_benign_variant_is_behaviour_preserving():
+    from testbench.mutation import benign_variants, loop_outcome, source_of
+
+    src = source_of("evaluator_optimizer.loop")
+    baseline = loop_outcome(src)
+    variants = benign_variants(src)
+    assert variants
+    for variant in variants:
+        assert loop_outcome(variant.source) == baseline  # a benign edit changes nothing
