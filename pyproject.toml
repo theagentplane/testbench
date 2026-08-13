@@ -16,8 +16,9 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-live = ["openai>=1.0", "anthropic>=0.40"]
+live = ["openai>=1.0", "anthropic>=0.40", "agent-chronicle>=0.3.0"]
 dev = ["pytest>=8", "ruff>=0.6", "mypy>=1.11"]
+tokenops = ["agent-tokenops>=0.1.3", "agent-chronicle>=0.3.0"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/testbench"]
@@ -35,7 +36,7 @@ strict = true
 files = ["src"]
 
 [[tool.mypy.overrides]]
-module = ["langgraph.*", "langchain_core.*", "openai.*", "anthropic.*"]
+module = ["langgraph.*", "langchain_core.*", "openai.*", "anthropic.*", "tokenops.*", "chronicle.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

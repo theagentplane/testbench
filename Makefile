@@ -1,6 +1,4 @@
-.PHONY: install install-live install-tokenops test lint run-mas1 run-mas2 run-mas1-offline run-mas2-offline
-
-TOKENOPS_DB ?= $(CURDIR)/tokenops.db
+.PHONY: install install-live install-tokenops test lint run run-mas1 run-mas2
 
 install:
 	pip install -e ".[dev]"
@@ -18,15 +16,11 @@ lint:
 	ruff check .
 	mypy
 
-# TokenOps-governed + live OpenAI (needs OPENAI_API_KEY).
+# Needs OPENAI_API_KEY in the environment (TokenOps loads TOKENOPS_* from .env).
+run: run-mas1
+
 run-mas1:
-	TOKENOPS_DB=$(TOKENOPS_DB) python -m testbench.orchestrator_workers.run
+	python -m testbench.orchestrator_workers.run
 
 run-mas2:
-	TOKENOPS_DB=$(TOKENOPS_DB) python -m testbench.evaluator_optimizer.run
-
-run-mas1-offline:
-	python -m testbench.orchestrator_workers.run --no-tokenops
-
-run-mas2-offline:
-	python -m testbench.evaluator_optimizer.run --no-tokenops
+	python -m testbench.evaluator_optimizer.run

@@ -9,6 +9,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from chronicle import boundary
+
 from .llm import LLMClient, Message, ModelResponse, Usage
 
 
@@ -24,6 +26,7 @@ class OpenAIClient(LLMClient):
             self._client = OpenAI()
         return self._client
 
+    @boundary("openai.chat", kind="llm")
     def complete(
         self,
         model: str,
@@ -63,6 +66,7 @@ class AnthropicClient(LLMClient):
             self._client = Anthropic()
         return self._client
 
+    @boundary("anthropic.chat", kind="llm")
     def complete(
         self,
         model: str,

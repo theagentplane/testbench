@@ -1,8 +1,4 @@
-"""Agnosticism of *agent* modules — TokenOps attaches at entrypoints only.
-
-Workers / graph / loop / agents must not import tokenops or chronicle.
-Entrypoints (``*/run.py``) and ``core/tokenops_bridge.py`` may.
-"""
+"""Agent modules stay free of tokenops/chronicle; providers + run entrypoints may import them."""
 
 from __future__ import annotations
 
@@ -11,14 +7,11 @@ from pathlib import Path
 
 FORBIDDEN = ("tokenops", "chronicle")
 SRC = Path(__file__).resolve().parent.parent / "src" / "testbench"
-
-# Additive TokenOps lives here; agent shape stays free of governance imports.
 ALLOWED = {
-    SRC / "core" / "tokenops_bridge.py",
+    SRC / "core" / "providers.py",
     SRC / "orchestrator_workers" / "run.py",
     SRC / "evaluator_optimizer" / "run.py",
 }
-
 _IMPORT_RE = re.compile(r"^\s*(?:from|import)\s+([\w.]+)", re.MULTILINE)
 
 
