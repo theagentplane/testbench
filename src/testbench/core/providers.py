@@ -26,7 +26,7 @@ class OpenAIClient(LLMClient):
             self._client = OpenAI()
         return self._client
 
-    @boundary("openai.chat", kind="llm")
+    @boundary("openai.chat", kind="llm")  # type: ignore[untyped-decorator]
     def complete(
         self,
         model: str,
@@ -66,7 +66,7 @@ class AnthropicClient(LLMClient):
             self._client = Anthropic()
         return self._client
 
-    @boundary("anthropic.chat", kind="llm")
+    @boundary("anthropic.chat", kind="llm")  # type: ignore[untyped-decorator]
     def complete(
         self,
         model: str,

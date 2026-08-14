@@ -20,8 +20,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import chronicle
 from chronicle import ReplayPlan
-
 from chronicle_client import ChronicleClient
+
 from testbench.core import LLMClient, ModelResponse, RunConfig, make_client
 from testbench.evaluator_optimizer.loop import refine
 
@@ -60,7 +60,10 @@ def main() -> None:
         replayed = refine(TASK, client, sink=None, cfg=RunConfig())
     print("2) REPLAY (all boundaries stubbed)")
     print(f"   real model calls: {spy.calls}   <- zero: the whole loop is served from the fixture")
-    print(f"   same result      : {replayed.answer == result.answer and replayed.score == result.score}\n")
+    print(
+        "   same result      : "
+        f"{replayed.answer == result.answer and replayed.score == result.score}\n"
+    )
 
     # ---- Phase 3: CUT-POINT on ONE invocation (the 2nd draft only) -------------------
     spy.calls = 0

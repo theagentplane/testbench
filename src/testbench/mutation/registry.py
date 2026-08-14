@@ -29,8 +29,14 @@ class MASTMode(str, Enum):
 
 # module qualname -> (relative source path, importable package)
 TARGET_MODULES: dict[str, tuple[str, str]] = {
-    "evaluator_optimizer.loop": ("evaluator_optimizer/loop.py", "testbench.evaluator_optimizer"),
-    "orchestrator_workers.workers": ("orchestrator_workers/workers.py", "testbench.orchestrator_workers"),
+    "evaluator_optimizer.loop": (
+        "evaluator_optimizer/loop.py",
+        "testbench.evaluator_optimizer",
+    ),
+    "orchestrator_workers.workers": (
+        "orchestrator_workers/workers.py",
+        "testbench.orchestrator_workers",
+    ),
 }
 
 

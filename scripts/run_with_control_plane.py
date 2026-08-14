@@ -37,14 +37,25 @@ def main() -> None:
     tmp = tempfile.mkdtemp(prefix="cp-")
     db = str(Path(tmp) / "control_plane.db")
     proc = subprocess.Popen(
-        [sys.executable, "-m", "control_plane.cli", "serve", "--host", "127.0.0.1", "--port", "8810", "--db", db],
+        [
+            sys.executable,
+            "-m",
+            "control_plane.cli",
+            "serve",
+            "--host",
+            "127.0.0.1",
+            "--port",
+            "8810",
+            "--db",
+            db,
+        ],
         cwd=str(Path.home() / "Desktop" / "control-plane"),
         env={**os.environ, "CONTROL_PLANE_DB": db},
     )
     try:
-        _wait_health("http://127.0.0.1:8810")
-        os.environ["CONTROL_PLANE_URL"] = "http://127.0.0.1:8810"
-        os.environ["TOKENOPS_URL"] = "http://127.0.0.1:8810"
+        _wait_health(url)
+        os.environ["CONTROL_PLANE_URL"] = url
+        os.environ["TOKENOPS_URL"] = url
         os.environ.pop("TOKENOPS_EMBEDDED", None)
 
         sys.path.insert(0, str(ROOT / "src"))
@@ -53,6 +64,7 @@ def main() -> None:
         from chronicle.envelope.backends import RemoteStore
         from tokenops import ControlPlaneClient, tokenops_run
         from tokenops.control.core import Halt
+
         from testbench.core import PrintSink, RunConfig
         from testbench.core.stub import StubClient
         from testbench.evaluator_optimizer.loop import refine
@@ -72,7 +84,7 @@ def main() -> None:
 
         client = _Client()
         sink = PrintSink()
-        store = RemoteStore("http://127.0.0.1:8810", batch_size=1)
+        store = RemoteStore(url, batch_size=1)
         plane = ControlPlaneClient.from_env()
         task = "Explain token governance to a new engineer in two sentences."
         print(f"TASK: {task}\n--- running against control plane ---")
@@ -96,8 +108,8 @@ def main() -> None:
             print(f"\nTokenOps HALT (expected under seeded progress_guard): {halt}")
         store.flush()
 
-        traces = urllib.request.urlopen("http://127.0.0.1:8810/v1/traces/tb-eval-opt/envelopes").read()
-        runs = urllib.request.urlopen("http://127.0.0.1:8810/v1/run-records").read()
+        traces = urllib.request.urlopen(url + "/v1/traces/tb-eval-opt/envelopes").read()
+        runs = urllib.request.urlopen(url + "/v1/run-records").read()
         print("\n--- plane: chronicle envelopes ---")
         print(traces[:800].decode())
         print("\n--- plane: tokenops runs ---")
@@ -106,7 +118,7 @@ def main() -> None:
             raise SystemExit("no chronicle envelopes on the plane")
         if b"evaluator_optimizer" not in runs:
             raise SystemExit("no tokenops run records on the plane")
-        print("\nUI: http://127.0.0.1:8810/  (leave the server running to inspect tabs)")
+        print(f"\nUI: {url}/  (leave the server running to inspect tabs)")
         if halted:
             print("Breach run should appear under TokenOps → Breaches.")
     finally:
