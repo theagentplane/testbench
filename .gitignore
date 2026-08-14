@@ -19,6 +19,7 @@ env/
 # Local
 *.log
 .env
+*.db
 
 # Chronicle integration demo output (regenerated)
 integrations/chronicle/.fixtures/

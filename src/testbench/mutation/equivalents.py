@@ -30,7 +30,7 @@ def load_module(qualname: str, package: str, source: str) -> types.ModuleType:
     return module
 
 
-def loop_outcome(source: str) -> tuple:
+def loop_outcome(source: str) -> tuple[float, int, str]:
     """Observable outcome of the generator-evaluator loop: (score, iterations, answer)."""
     module = load_module(
         "testbench.evaluator_optimizer.loop", "testbench.evaluator_optimizer", source
